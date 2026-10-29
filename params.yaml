@@ -1,0 +1,312 @@
+# SINGLE SOURCE OF TRUTH for every number in the project (condenser twin on ASHRAE RP-1043 data).
+# Each entry needs: value, unit, source, status, verified.
+#   status   : cited (taken from a source) | derived (computed from cited values or from the data) | assumption (our choice)
+#   verified : false until checked by hand against the original source (only the user sets true).
+# Sources: README, References. Data facts: README, Data. Symbols (plain text here): README, Notation.
+
+meta:
+  seed:
+    value: 2026
+    unit: "–"
+    source: "Our choice, for reproducible bootstrap resampling and ML fits"
+    status: assumption
+    verified: false
+
+units:
+  fahrenheit_offset:
+    value: 32.0
+    unit: °F
+    source: "NIST SP 811 (2008), Appendix B.8: t/°C = (t/°F − 32)/1.8, 32 and 1.8 exact"
+    status: cited
+    verified: false
+  fahrenheit_per_kelvin:
+    value: 1.8
+    unit: °F/K
+    source: "NIST SP 811 (2008), Appendix B.8 (exact)"
+    status: cited
+    verified: false
+  pascal_per_psi:
+    value: 6894.757
+    unit: Pa/psi
+    source: "NIST SP 811 (2008), Appendix B.8: pound-force per square inch → pascal 6.894 757 E+03"
+    status: cited
+    verified: false
+  cubic_metre_per_us_gallon:
+    value: 3.785412e-3
+    unit: m³/gal
+    source: "NIST SP 811 (2008), Appendix B.8: gallon [U.S.] → cubic meter 3.785 412 E−03"
+    status: cited
+    verified: false
+  atmosphere_pa:
+    value: 101325.0
+    unit: Pa
+    source: "NIST SP 811 (2008), Appendix B.8: standard atmosphere 1.013 25 E+05 Pa (exact)"
+    status: cited
+    verified: false
+    note: "Used to turn psig into absolute pressure. The lab's barometric pressure is not in the data: using the standard atmosphere is an assumption (±1.5 kPa, about ±0.4 K in T_sat). Only the T_sat check uses pressure."
+
+water_table:
+  # Çengel & Ghajar 5th ed., Table A-9 'Properties of saturated water', p. 920, liquid columns, rows 0.01–40 °C.
+  T_C:
+    value: [0.01, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0]
+    unit: °C
+    source: "Çengel & Ghajar 5th ed. (2015), Table A-9, p. 920, temperature column"
+    status: cited
+    verified: false
+  rho_kg_m3:
+    value: [999.8, 999.9, 999.7, 999.1, 998.0, 997.0, 996.0, 994.0, 992.1]
+    unit: kg/m³
+    source: "Çengel & Ghajar 5th ed. (2015), Table A-9, p. 920, density of liquid"
+    status: cited
+    verified: false
+  cp_J_kgK:
+    value: [4217.0, 4205.0, 4194.0, 4185.0, 4182.0, 4180.0, 4178.0, 4178.0, 4179.0]
+    unit: J/(kg·K)
+    source: "Çengel & Ghajar 5th ed. (2015), Table A-9, p. 920, specific heat of liquid"
+    status: cited
+    verified: false
+  k_W_mK:
+    value: [0.561, 0.571, 0.580, 0.589, 0.598, 0.607, 0.615, 0.623, 0.631]
+    unit: W/(m·K)
+    source: "Çengel & Ghajar 5th ed. (2015), Table A-9, p. 920, thermal conductivity of liquid"
+    status: cited
+    verified: false
+  mu_Pa_s:
+    value: [1.792e-3, 1.519e-3, 1.307e-3, 1.138e-3, 1.002e-3, 0.891e-3, 0.798e-3, 0.720e-3, 0.653e-3]
+    unit: Pa·s
+    source: "Çengel & Ghajar 5th ed. (2015), Table A-9, p. 920, dynamic viscosity of liquid (table lists ×10⁻³ kg/(m·s))"
+    status: cited
+    verified: false
+
+r134a_table:
+  # Çengel & Ghajar 5th ed., Table A-10E 'Properties of saturated refrigerant-134a', p. 948. Used only for the T_sat check.
+  T_F:
+    value: [50.0, 60.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0]
+    unit: °F
+    source: "Çengel & Ghajar 5th ed. (2015), Table A-10E, p. 948, temperature column"
+    status: cited
+    verified: false
+  psat_psia:
+    value: [60.2, 72.2, 85.9, 101.4, 119.1, 138.9, 161.2, 186.0]
+    unit: psia
+    source: "Çengel & Ghajar 5th ed. (2015), Table A-10E, p. 948, saturation pressure"
+    status: cited
+    verified: false
+  tsat_check_tolerance_K:
+    value: 0.5
+    unit: K
+    source: "Our choice, stated before the check: median |TRC − T_sat(PRC)| on Development days must be below this for TRC to be accepted as the saturation temperature of R-134a"
+    status: assumption
+    verified: false
+    note: "Pressure is gauge + standard atmosphere (units.atmosphere_pa); a 1.5 kPa barometric error moves T_sat by about 0.4 K at these conditions, so a tighter tolerance would test the barometer, not the refrigerant."
+
+condenser:
+  n_tubes:
+    value: 164
+    unit: tubes
+    source: "RP-1043 test log 'read me first.xls', entry cf6: 'Plugged 10 tubes in the condenser (out of 164)'; also Reddy 2007 Table 1 '164 tubes total'"
+    status: cited
+    verified: false
+  reynolds_exponent:
+    value: 0.8
+    unit: "–"
+    source: "Çengel & Ghajar 5th ed., Eq. 8-68 (Dittus–Boelter), p. 496: Nu = 0.023 Re^0.8 Pr^n"
+    status: cited
+    verified: false
+  prandtl_exponent:
+    value: 0.4
+    unit: "–"
+    source: "Çengel & Ghajar 5th ed., Eq. 8-68, p. 496: n = 0.4 for heating of the fluid (the cooling water is heated)"
+    status: cited
+    verified: false
+  film_exponent:
+    value: 0.3333333333
+    unit: "–"
+    source: "Derived from Çengel & Ghajar 5th ed., Eqs. 10-31 and 10-33, p. 621: h ∝ ΔT_film^(−1/4) and q = h ΔT_film give h ∝ q^(−1/3), so the film resistance of the whole bundle ∝ Q^(1/3)"
+    status: derived
+    verified: false
+
+quality:
+  unit_status_running:
+    value: 20
+    unit: code
+    source: "Derived from the data: 'Unit Status' is 20 in about 5110 of 5191 rows of every day and whenever the compressor draws power (README, Data)"
+    status: derived
+    verified: false
+  min_compressor_power_kW:
+    value: 10.0
+    unit: kW
+    source: "Our choice: samples with less compressor power are start-up or shutdown, not operation (the lowest steady load in the test matrix draws about 30 kW)"
+    status: assumption
+    verified: false
+  max_sensor_pair_difference_K:
+    value: 1.0
+    unit: K
+    source: "Our choice: the two sensor pairs normally differ by 0.07–0.12 K (0.13–0.21 °F, README, Data); a difference above 1 K means one sensor is faulty (10-21 shows several °F)"
+    status: assumption
+    verified: false
+
+days:
+  # Every day the project uses: file (relative to 'Chiller Data/'), date (1999), role (README, Data, FROZEN
+  # 2026-10-29), plugged tubes (test log), calibration day for the role. Dates and plug counts: 'read me first.xls'.
+  normal_dpv:   {value: {file: "Benchmark Tests/normal dpv.xls", date: "1999-08-25", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal dpv'", status: cited, verified: false}
+  fwc30:        {value: {file: "Reduced condenser water flow/fwc30.xls", date: "1999-09-02", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwc30'", status: cited, verified: false}
+  fwc40:        {value: {file: "Reduced condenser water flow/fwc40.xls", date: "1999-09-03", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwc40'", status: cited, verified: false}
+  near_normal3: {value: {file: "Benchmark Tests/near normal3.xls", date: "1999-09-09", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'near normal3'", status: cited, verified: false}
+  near_normal2: {value: {file: "Benchmark Tests/near normal2.xls", date: "1999-09-11", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'near normal2'", status: cited, verified: false}
+  normal:       {value: {file: "Benchmark Tests/normal.xls", date: "1999-09-12", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal'", status: cited, verified: false}
+  fwc10:        {value: {file: "Reduced condenser water flow/fwc10.xls", date: "1999-09-13", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwc10'", status: cited, verified: false}
+  fwc20_alt:    {value: {file: "Reduced condenser water flow/fwc20 alt.xls", date: "1999-09-14", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwc20 alt'", status: cited, verified: false}
+  fwc20:        {value: {file: "Reduced condenser water flow/fwc20.xls", date: "1999-09-15", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwc20'", status: cited, verified: false}
+  normal1:      {value: {file: "Benchmark Tests/normal1.xls", date: "1999-09-16", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal1'", status: cited, verified: false}
+  normal2:      {value: {file: "Benchmark Tests/normal2.xls", date: "1999-09-21", role: development, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal2'", status: cited, verified: false}
+  fwe10:        {value: {file: "Reduced evaporator water flow/fwe10.xls", date: "1999-09-17", role: test_b, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwe10'", status: cited, verified: false}
+  fwe20:        {value: {file: "Reduced evaporator water flow/fwe20.xls", date: "1999-09-18", role: test_b, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwe20'", status: cited, verified: false}
+  fwe30:        {value: {file: "Reduced evaporator water flow/fwe30.xls", date: "1999-09-19", role: test_b, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwe30'", status: cited, verified: false}
+  fwe40:        {value: {file: "Reduced evaporator water flow/fwe40.xls", date: "1999-09-21", role: test_b, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'fwe40'", status: cited, verified: false}
+  normal_r:     {value: {file: "Benchmark Tests/normal r.xls", date: "1999-09-29", role: drift, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal r'", status: cited, verified: false}
+  normal_r1:    {value: {file: "Benchmark Tests/normal r1.xls", date: "1999-10-05", role: drift, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal r1'", status: cited, verified: false}
+  normal_eo:    {value: {file: "Benchmark Tests/normal eo.xls", date: "1999-10-06", role: drift, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal eo'", status: cited, verified: false}
+  normal_b:     {value: {file: "Benchmark Tests/normal b.xls", date: "1999-10-07", role: drift, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal b' (tests run in reverse order)", status: cited, verified: false}
+  normal_cf:    {value: {file: "Benchmark Tests/normal cf.xls", date: "1999-10-14", role: calibration, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal cf'", status: cited, verified: false}
+  cf6:          {value: {file: "Condenser fouling/cf6.xls", date: "1999-10-15", role: test_a, plugged: 10}, unit: "–", source: "RP-1043 test log, entry 'cf6': plugged 10 tubes (out of 164)", status: cited, verified: false}
+  cf12:         {value: {file: "Condenser fouling/cf12.xls", date: "1999-10-16", role: test_a, plugged: 20}, unit: "–", source: "RP-1043 test log, entry 'cf12': plugged 20 tubes", status: cited, verified: false}
+  cf20:         {value: {file: "Condenser fouling/cf20.xls", date: "1999-10-19", role: test_a, plugged: 33}, unit: "–", source: "RP-1043 test log, entry 'cf20': plugged 33 tubes", status: cited, verified: false}
+  cf30:         {value: {file: "Condenser fouling/cf30.xls", date: "1999-10-20", role: test_a, plugged: 49}, unit: "–", source: "RP-1043 test log, entry 'cf30': plugged 49 tubes", status: cited, verified: false}
+  normal_cf2:   {value: {file: "Benchmark Tests/normal cf2.xls", date: "1999-10-21", role: test_a, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal cf2': unplugged all the tubes", status: cited, verified: false}
+  normal_cf3:   {value: {file: "Benchmark Tests/normal cf3.xls", date: "1999-10-22", role: test_a, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal cf3'", status: cited, verified: false}
+  normal_cf4:   {value: {file: "Benchmark Tests/normal cf4.xls", date: "1999-10-23", role: test_a, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal cf4'", status: cited, verified: false}
+  normal_cf5:   {value: {file: "Benchmark Tests/normal cf5.xls", date: "1999-10-24", role: test_a, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal cf5'", status: cited, verified: false}
+  normal_cf6:   {value: {file: "Benchmark Tests/normal cf6.xls", date: "1999-10-25", role: test_a, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal cf6'", status: cited, verified: false}
+  cf45:         {value: {file: "Condenser fouling/cf45.xls", date: "1999-10-26", role: test_a, plugged: 74}, unit: "–", source: "RP-1043 test log, entry 'cf45': plugged 74 tubes", status: cited, verified: false}
+  normal_nc:    {value: {file: "Benchmark Tests/normal nc.xls", date: "1999-10-27", role: test_a, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'normal nc': unplugged all the tubes", status: cited, verified: false}
+  nc5:          {value: {file: "Non-condensables in refrigerant/nc5.xls", date: "1999-11-03", role: confounder, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'nc5'", status: cited, verified: false}
+  nc3:          {value: {file: "Non-condensables in refrigerant/nc3.xls", date: "1999-11-04", role: confounder, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'nc3'", status: cited, verified: false}
+  nc2:          {value: {file: "Non-condensables in refrigerant/nc2.xls", date: "1999-11-06", role: confounder, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'nc2'", status: cited, verified: false}
+  nc1:          {value: {file: "Non-condensables in refrigerant/nc1.xls", date: "1999-11-07", role: confounder, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'nc1'", status: cited, verified: false}
+  nc_trace:     {value: {file: "Non-condensables in refrigerant/nc trace.xls", date: "1999-11-08", role: confounder, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'nc trace'", status: cited, verified: false}
+  nc_trace2:    {value: {file: "Non-condensables in refrigerant/nc trace2.xls", date: "1999-11-09", role: confounder, plugged: 0}, unit: "–", source: "RP-1043 test log, entry 'nc trace2'", status: cited, verified: false}
+
+evaluation:
+  n_bootstrap:
+    value: 1000
+    unit: resamples
+    source: "Our choice: bootstrap resamples (of days, or of tests within a day) for 95 % intervals"
+    status: assumption
+    verified: false
+  ci_level:
+    value: 0.95
+    unit: "–"
+    source: "Our choice: conventional 95 % confidence level"
+    status: assumption
+    verified: false
+
+steady:
+  sample_step_s:
+    value: 10.0
+    unit: s
+    source: "Derived from the data: the RP-1043 streams are sampled every 10 s (range 9–15 s, README, Data)"
+    status: derived
+    verified: false
+  window_s:
+    value: 600.0
+    unit: s
+    source: "Our choice, tuned on Development days only: 10 min trailing window for the slopes and the averages; each test of the 27-point matrix lasts about 30 min; a 900 s window found fewer tests (median 23 of 26), a 300 s window more but noisier"
+    status: assumption
+    verified: false
+  max_slope_T_K_per_min:
+    value: 0.03
+    unit: K/min
+    source: "Our choice, tuned on Development days only: with 0.03 K/min and 1.5 kW/min the detector finds a median of 25 of the 26 logged tests per day (minimum 24; test 1 is the warm-up), and its UA agrees with the workbooks' own steady-state averages within a median of 1.2 % (bias −0.06 %). Compared: 0.02/1.0, 0.05/2.0, 0.05/3.0 (300 s) and a 900 s window"
+    status: assumption
+    verified: false
+  max_slope_power_W_per_min:
+    value: 1500.0
+    unit: W/min
+    source: "Our choice, tuned on Development days only, together with max_slope_T_K_per_min; applies to the evaporator duty Q_e and the compressor power"
+    status: assumption
+    verified: false
+  min_episode_s:
+    value: 60.0
+    unit: s
+    source: "Our choice: a steady episode must last at least 1 min (6 samples) to count as one data point for fitting and scoring the clean-condenser models"
+    status: assumption
+    verified: false
+
+ml:
+  n_estimators:
+    value: 200
+    unit: "–"
+    source: "Our choice (scikit-learn GradientBoostingRegressor), fixed before scoring; not tuned"
+    status: assumption
+    verified: false
+  learning_rate:
+    value: 0.05
+    unit: "–"
+    source: "Our choice, fixed before scoring"
+    status: assumption
+    verified: false
+  max_depth:
+    value: 3
+    unit: "–"
+    source: "Our choice, fixed before scoring"
+    status: assumption
+    verified: false
+  min_samples_leaf:
+    value: 5
+    unit: "–"
+    source: "Our choice, fixed before scoring: with about 30 episodes per day a leaf must not describe a single test"
+    status: assumption
+    verified: false
+
+twin:
+  min_load_W:
+    value: 120000.0
+    unit: W
+    source: "Our choice, from Development days only: at the lowest of the three load levels (about 80–110 kW) the condensing temperature is often less than 1 K above the water outlet and UA = C ln(ΔT1/ΔT2) becomes ill-conditioned (leave-one-day-out RMSE of M1 14 % for approach ≤ 1 K). Requiring Q_e ≥ 120 kW cuts the M1 RMSE from 9.0 % to 6.6 % (day-median spread 2.6 %); 150, 180, 200 kW were no better. The filter uses the load, not the approach, because the approach itself depends on UA and would bias the health"
+    status: assumption
+    verified: false
+  smooth_steady_s:
+    value: 3600.0
+    unit: s
+    source: "Our choice: the smoothed health is the median of the estimates from the last 1 h of steady, usable operation (about two tests of the matrix), so one odd operating point cannot raise an alert"
+    status: assumption
+    verified: false
+  reference_model:
+    value: M1
+    unit: "–"
+    source: "Derived by the selection rule (README, Clean-condenser model) from results/reference/comparison.csv: leave-one-day-out RMSE of UA on Development days M1 6.6 % (95 % CI 5.9–7.4), M1c 6.6 % (difference −0.01, CI −0.08 to 0.06), M2 7.8 %, M3 6.7 %, M0 13.4 %; no candidate beat M1 with an interval below 0"
+    status: derived
+    verified: false
+
+alerts:
+  persistence_steady_s:
+    value: 1800.0
+    unit: s
+    source: "Our choice: a level is raised (or cleared) only after its condition has held for 30 min of steady, usable operation (about one test of the matrix)"
+    status: assumption
+    verified: false
+  threshold_sigmas_warn:
+    value: 3.0
+    unit: "–"
+    source: "Our choice, fixed before the thresholds were computed: warning at 3 s, s = root-mean-square deviation from 1 of the smoothed health on clean Development days (leave-one-day-out replay), the usual control-chart limit"
+    status: assumption
+    verified: false
+  threshold_sigmas_alarm:
+    value: 5.0
+    unit: "–"
+    source: "Our choice, fixed before the thresholds were computed: alarm at 5 s, far outside clean-day scatter"
+    status: assumption
+    verified: false
+  H_warn:
+    value: 0.909
+    unit: "–"
+    source: "Derived by scripts/run_twin.py (results/dev/thresholds.csv): 1 − 3 s with s = 0.0304, the root-mean-square deviation from 1 of the smoothed health over 8 458 smoothed estimates (steady, usable samples) of the 11 Development days in a leave-one-day-out replay (model M1, k_cal = 1). No Development day went below it (lowest smoothed health 0.933, fwc40)"
+    status: derived
+    verified: false
+  H_alarm:
+    value: 0.848
+    unit: "–"
+    source: "Derived by scripts/run_twin.py (results/dev/thresholds.csv): 1 − 5 s with s = 0.0304 (see H_warn)"
+    status: derived
+    verified: false

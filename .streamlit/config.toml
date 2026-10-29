@@ -1,0 +1,14 @@
+# Dashboard theme: same palette and type as the author's portfolio (tahirdanish.vercel.app).
+[theme]
+base = "light"
+primaryColor = "#121212"
+backgroundColor = "#f7f7f5"
+secondaryBackgroundColor = "#efefec"
+textColor = "#121212"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+baseRadius = "none"
+borderColor = "#00000014"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
